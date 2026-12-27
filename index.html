@@ -6,25 +6,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Snapthetic</title>
 <style>
-:root{color-scheme:dark;--a:#ffd9a0;--glass:rgba(255,255,255,.12);--ease:cubic-bezier(.22,1,.36,1)}
+:root{color-scheme:dark;--a:#ffd9a0;--glass:rgba(255,255,255,.12);--ease:cubic-bezier(.22,1,.36,1);--r:.75}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden}
 body{background:#0b0a0c;color:#fff;font:15px -apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-user-select:none}
 #top{min-height:72px;display:flex;align-items:center;padding:8px 16px}
 #msg{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:99px;padding:10px 18px;text-align:center;font-weight:500}
-#stage{position:relative;width:min(calc(100vw - 16px),48dvh);aspect-ratio:3/4;overflow:hidden;border-radius:28px;background:#16141a}
+#stage{position:relative;width:min(100vw,calc(100dvh * var(--r)));aspect-ratio:var(--r);flex:none;transition:width .45s var(--ease),aspect-ratio .45s var(--ease);overflow:hidden;background:#16141a}
 canvas{width:100%;height:100%;display:block}
 #view{transition:filter .8s var(--ease)}
 #over{position:absolute;inset:0;pointer-events:none}
 #sweep{position:absolute;left:0;right:0;height:35%;top:-35%;opacity:0;transition:opacity .4s;background:linear-gradient(transparent,rgba(255,217,160,.35),transparent)}
 .scanning #sweep{opacity:1;animation:sweep 1.8s ease-in-out infinite}
 @keyframes sweep{to{top:100%}}
-#prog{position:absolute;left:16px;right:16px;bottom:16px;height:4px;border-radius:4px;background:var(--glass);opacity:0;transition:opacity .4s}
+#prog{position:absolute;left:25%;right:25%;top:50%;height:4px;border-radius:4px;background:var(--glass);opacity:0;transition:opacity .4s}
 .scanning #prog{opacity:1}
 #prog i{display:block;height:100%;width:100%;border-radius:4px;background:var(--a);transform-origin:left;transform:scaleX(0);transition:transform .4s var(--ease)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:flash .45s ease-out}
 @keyframes flash{15%{opacity:.9}}
+#slot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#top,#ratio,#bar{position:relative;z-index:1}
+#ratio{margin-top:auto}
+#msg{background:rgba(20,18,22,.6)}
+#ratio{display:flex;flex-direction:column;align-items:center;gap:8px}
+.seg{display:flex;gap:4px;justify-content:center}
+.seg button{font-size:13px;padding:7px 12px;background:transparent;color:#aaa}
+#orient{background:rgba(20,18,22,.6);border-radius:99px;padding:3px}
+.seg button{color:#fff;text-shadow:0 1px 3px #000}
+.seg button.on{text-shadow:none;background:var(--a);color:#221a10}
 #bar{width:100%;max-width:420px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:16px}
 button{font:600 15px -apple-system,sans-serif;border:0;border-radius:99px;padding:13px 20px;background:var(--glass);color:#fff;transition:transform .25s var(--ease),opacity .3s,box-shadow .4s}
 button:active{transform:scale(.92)}
@@ -35,7 +45,7 @@ button:disabled{opacity:.35}
 #mood{position:relative;width:52px;height:52px;border-radius:14px;background:var(--glass)}
 #mood img{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;object-fit:cover;opacity:0;transition:opacity 1s}
 #mood img.on{opacity:1}
-.sheet{position:fixed;inset:0;background:#0b0a0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;transition:opacity .5s,transform .5s var(--ease),visibility .5s}
+.sheet{position:fixed;inset:0;z-index:2;background:#0b0a0c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;transition:opacity .5s,transform .5s var(--ease),visibility .5s}
 .sheet.off{opacity:0;transform:scale(1.04);visibility:hidden}
 h1{font:italic 44px Georgia,serif}
 .sheet p{opacity:.65}
@@ -45,7 +55,8 @@ h1{font:italic 44px Georgia,serif}
 </style>
 <body>
 <div id="top"><div id="msg">Preparando…</div></div>
-<div id="stage"><canvas id="view"></canvas><canvas id="over"></canvas><div id="sweep"></div><div id="prog"><i></i></div><div id="flash"></div></div>
+<div id="slot"><div id="stage"><canvas id="view"></canvas><canvas id="over"></canvas><div id="sweep"></div><div id="prog"><i></i></div><div id="flash"></div></div></div>
+<div id="ratio"><div id="orient" class="seg"><button data-o="v" class="on">Vertical</button><button data-o="h">Horizontal</button></div><div id="chips" class="seg"></div></div>
 <div id="bar"><div id="mood" aria-label="Referencias"></div><button id="shot" disabled aria-label="Sacar foto"></button><button id="scan" disabled>Escanear</button></div>
 <div id="intro" class="sheet"><h1>Snapthetic</h1><p>Encuentra la toma antes de disparar.</p><button id="start" class="primary">Abrir cámara</button><p id="err"></p></div>
 <div id="result" class="sheet off"><img id="photo" alt="Foto"><p id="ask">¿Te gustó la toma?</p><div id="vote"><button data-v="1">👍 Sí</button> <button data-v="-1">👎 No</button></div><div><button id="save" class="primary">Guardar</button> <button id="back">Volver</button></div></div>
@@ -53,7 +64,7 @@ h1{font:italic 44px Georgia,serif}
 const $=id=>document.getElementById(id);
 const view=$('view'),over=$('over'),vx=view.getContext('2d'),ox=over.getContext('2d');
 const video=document.createElement('video');video.playsInline=true;video.muted=true;
-const W=120,H=160,P=32;
+let W=120,H=160,RATIO=3/4;const P=32;
 const small=document.createElement('canvas');small.width=W;small.height=H;
 const sx=small.getContext('2d',{willReadFrequently:true});
 let state='off',zoom=1,goalZoom=1,bright=1,track=null,blob=null,last=0,refs=[],mine=[],busy=false,dot=null;
@@ -70,7 +81,7 @@ async function camZoom(z){
 }
 function crop(){ // recorte 3:4 del video
   let w=video.videoWidth,h=video.videoHeight;
-  if(w/h>3/4) w=h*3/4; else h=w*4/3;
+  if(w/h>RATIO) w=h*RATIO; else h=w/RATIO;
   return {x:(video.videoWidth-w)/2,y:(video.videoHeight-h)/2,w,h};
 }
 function grab(){
@@ -160,8 +171,8 @@ async function analyze(){
   if(busy)return;busy=true;$('scan').disabled=true;
   $('stage').classList.add('scanning');
   try{
-    const c=crop(),snap=canvas(720,960);
-    snap.getContext('2d').drawImage(video,c.x,c.y,c.w,c.h,0,0,720,960);
+    const c=crop(),snap=canvas(W*6,H*6),SW=W*6,SH=H*6;
+    snap.getContext('2d').drawImage(video,c.x,c.y,c.w,c.h,0,0,SW,SH);
     const {g}=grab();
     const list=[{z:1,cx:.5,cy:.5}];
     for(const z of [1.3,1.7,2.2]){
@@ -171,8 +182,8 @@ async function analyze(){
     let best=null,i=0;
     for(const k of list){
       say(`Probando encuadres, no te muevas`);$('prog').firstChild.style.transform=`scaleX(${++i/list.length})`;
-      const w=720/k.z,h=960/k.z,cv=canvas(336,448);
-      cv.getContext('2d').drawImage(snap,k.cx*720-w/2,k.cy*960-h/2,w,h,0,0,336,448);
+      const w=SW/k.z,h=SH/k.z,f=448/Math.max(SW,SH),cv=canvas(Math.round(SW*f),Math.round(SH*f));
+      cv.getContext('2d').drawImage(snap,k.cx*SW-w/2,k.cy*SH-h/2,w,h,0,0,cv.width,cv.height);
       const v=await embed(cv);
       const near=a=>a.map(r=>({lum:r.lum,s:r.vec.reduce((t,x,j)=>t+x*v[j],0)})).sort((a,b)=>b.s-a.s).slice(0,3);
       const mean=a=>a.length?a.reduce((t,r)=>t+r.s,0)/a.length:0;
@@ -212,7 +223,7 @@ function loop(t){
   requestAnimationFrame(loop);
   if(state==='off'||!video.videoWidth)return;
   const c=crop();
-  if(view.width!==Math.round(c.w)){view.width=over.width=Math.round(c.w);view.height=over.height=Math.round(c.h)}
+  if(view.width!==Math.round(c.w)||view.height!==Math.round(c.h)){view.width=over.width=Math.round(c.w);view.height=over.height=Math.round(c.h)}
   zoom+=(goalZoom-zoom)*.08;
   const w=c.w/zoom,h=c.h/zoom;
   vx.drawImage(video,c.x+(c.w-w)/2,c.y+(c.h-h)/2,w,h,0,0,view.width,view.height);
@@ -261,7 +272,7 @@ $('shot').onclick=()=>{
     for(let i=0;i<d.length;i+=4){d[i]*=bright;d[i+1]*=bright;d[i+2]*=bright}
     o.putImageData(im,0,0);
   }
-  shotCv=canvas(384,512);shotCv.getContext('2d').drawImage(out,0,0,384,512);$('vote').hidden=false;$('ask').textContent='¿Te gustó la toma?';
+  const f=512/Math.max(out.width,out.height);shotCv=canvas(Math.round(out.width*f),Math.round(out.height*f));shotCv.getContext('2d').drawImage(out,0,0,shotCv.width,shotCv.height);$('vote').hidden=false;$('ask').textContent='¿Te gustó la toma?';
   out.toBlob(b=>{blob=b;$('photo').src=URL.createObjectURL(b);$('result').classList.remove('off')},'image/jpeg',.95);
 };
 $('save').onclick=async()=>{
@@ -280,6 +291,24 @@ for(const b of document.querySelectorAll('#vote button'))b.onclick=async()=>{
   }catch(e){$('ask').textContent='No pude guardar tu voto.'}
 };
 $('back').onclick=()=>{$('result').classList.add('off');reset('Apunta y toca Escanear')};
+// formato de la foto
+const FORMATS={v:['9:16','3:4','1:1','4:5','2:3'],h:['16:9','4:3','3:2','1.91:1','21:9']};
+function setRatio(name){
+  if(busy)return;
+  const [a,b]=name.split(':').map(Number);RATIO=a/b;
+  W=Math.round(Math.sqrt(19200*RATIO));H=Math.round(19200/W);small.width=W;small.height=H;
+  document.documentElement.style.setProperty('--r',RATIO);
+  for(const c of $('chips').children)c.classList.toggle('on',c.textContent===name);
+  if(state!=='off')reset('Formato '+name+' · toca Escanear');
+}
+function showChips(o,pick){
+  if(busy)return;
+  for(const b of $('orient').children)b.classList.toggle('on',b.dataset.o===o);
+  $('chips').replaceChildren(...FORMATS[o].map(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setRatio(n);return b}));
+  setRatio(pick);
+}
+for(const b of $('orient').children)b.onclick=()=>showChips(b.dataset.o,b.dataset.o==='v'?'3:4':'4:3');
+showChips('v','3:4');
 requestAnimationFrame(loop);
 loadRefs();
 </script>
